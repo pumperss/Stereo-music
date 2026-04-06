@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STEREO MUSIC</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+
+body {
+font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+background: linear-gradient(160deg, #0f0f11 0%, #0a0a0c 40%, #060607 100%);
+color: white;
+min-height: 100vh;
+padding-top: 80px;
+transition: padding-top 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+
+body.modal-open {
+overflow: hidden;
+}
+
+
+/* Toast уведомления */
+.toast-container {
+position: fixed;
+bottom: 24px;
+right: 24px;
+z-index: 10050;
+display: flex;
+flex-direction: column;
+gap: 12px;
+pointer-events: none;
+}
+
+
+.toast {
+min-width: 280px;
+max-width: 380px;
+background: rgba(22, 22, 28, 0.95);
+backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.12);
+border-radius: 20px;
+padding: 14px 18px;
+display: flex;
+align-items: flex-start;
+gap: 14px;
+transform: translateX(400px);
+opacity: 0;
+transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+pointer-events: auto;
+box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+
+.toast.show {
+transform: translateX(0);
+opacity: 1;
+}
+
+
+.toast.hiding {
+transform: translateX(400px);
+opacity: 0;
+}
+
+
+.toast-icon {
+flex-shrink: 0;
+width: 28px;
+height: 28px;
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 18px;
+font-weight: bold;
+}
+
+
+.toast-content {
+flex: 1;
+}
+
+
+.toast-title {
+font-weight: 700;
+font-size: 0.9rem;
+margin-bottom: 4px;
+}
+
+
+.toast-message {
+font-size: 0.8rem;
+color: rgba(255, 255, 255, 0.7);
+line-height: 1.4;
+}
+
+
+.toast-close {
+flex-shrink: 0;
+width: 24px;
+height: 24px;
+border-radius: 12px;
+background: rgba(255, 255, 255, 0.05);
+border: none;
+color: rgba(255, 255, 255, 0.5);
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
+transition: all 0.2s ease;
+}
+
+
+.toast-close:hover {
+background: rgba(255, 255, 255, 0.15);
+color: white;
+}
+
+
+.toast.success .toast-icon { background: rgba(74, 142, 255, 0.2); color: #4a8eff; }
+.toast.success .toast-title { color: #4a8eff; }
+.toast.error .toast-icon { background: rgba(231, 76, 60, 0.2); color: #e74c3c; }
+.toast.error .toast-title { color: #e74c3c; }
+.toast.info .toast-icon { background: rgba(74, 142, 255, 0.2); color: #4a8eff; }
+.toast.info .toast-title { color: #4a8eff; }
+.toast.warning .toast-icon { background: rgba(241, 196, 15, 0.2); color: #f1c40f; }
+.toast.warning .toast-title { color: #f1c40f; }
+
+
+.user-info-bar {
+display: flex;
+align-items: center;
+gap: 15px;
+background: rgba(255,255,255,0.08);
+padding: 6px 16px;
+border-radius: 40px;
+border: 1px solid rgba(255,255,255,0.1);
+}
+
+
+.user-avatar {
+width: 32px;
+height: 32px;
+border-radius: 50%;
+background: linear-gradient(135deg, #4a8eff, #2c3e66);
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: bold;
+font-size: 14px;
+color: white;
+}
+
+
+.user-name {
+font-size: 14px;
+font-weight: 500;
+color: white;
+}
+
+
+.header {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 80px;
+display: flex;
+align-items: center;
+padding: 0 30px;
+background: rgba(120, 120, 130, 0.08);
+backdrop-filter: blur(20px);
+border-bottom: 1px solid rgba(255,255,255,0.06);
+z-index: 1000;
+gap: 40px;
+transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+
+.header.scrolled {
+height: 64px;
+border-radius: 32px;
+background: rgba(100, 100, 120, 0.25);
+top: 12px;
+left: 20px;
+width: calc(100% - 40px);
+border-bottom: none;
+box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+padding: 0 25px;
+}
+
+
+.logo {
+font-size: 24px;
+font-weight: 800;
+letter-spacing: 3px;
+background: linear-gradient(140deg,#ffffff,#cfcfcf);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+margin-right: auto;
+transition: font-size 0.3s ease;
+cursor: pointer;
+}
+
+
+.header.scrolled .logo {
+font-size: 21px;
+}
+
+
+.header-nav {
+display: flex;
+align-items: center;
+gap: 30px;
+}
+
+
+.nav-link {
+text-decoration: none;
+color: rgba(255,255,255,0.6);
+font-size: 15px;
+font-weight: 500;
+cursor: pointer;
+transition: color 0.2s ease;
+}
+
+
+.nav-link:hover,
+.nav-link.active {
+color: white;
+}
+
+
+.menu-wrapper {
+display: none;
+margin-left: auto;
+position: relative;
+}
+
+
+.menu-btn {
+width: 44px;
+height: 44px;
+border-radius: 14px;
+background: rgba(255,255,255,0.05);
+border: 1px solid rgba(255,255,255,0.12);
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+gap: 5px;
+cursor: pointer;
+transition: background 0.2s ease;
+}
+
+
+.menu-btn:hover {
+background: rgba(255,255,255,0.1);
+}
+
+
+.menu-btn span {
+width: 22px;
+height: 2px;
+background: white;
+transition: transform 0.3s ease, opacity 0.2s ease;
+}
+
+
+.menu-wrapper.active .menu-btn span:nth-child(1) {
+transform: translateY(7px) rotate(45deg);
+}
+.menu-wrapper.active .menu-btn span:nth-child(2) {
+opacity: 0;
+}
+.menu-wrapper.active .menu-btn span:nth-child(3) {
+transform: translateY(-7px) rotate(-45deg);
+}
+
+
+.menu-panel {
+position: absolute;
+top: 60px;
+right: 0;
+width: 220px;
+background: rgba(20,20,24,0.95);
+backdrop-filter: blur(20px);
+border: 1px solid rgba(255,255,255,0.1);
+border-radius: 18px;
+padding: 12px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+opacity: 0;
+pointer-events: none;
+transform: translateY(-10px);
+transition: all 0.25s ease;
+z-index: 1001;
+}
+
+
+.menu-wrapper.active .menu-panel {
+opacity: 1;
+pointer-events: auto;
+transform: translateY(0);
+}
+
+
+.menu-panel a {
+text-decoration: none;
+color: rgba(255,255,255,0.8);
+padding: 10px 14px;
+border-radius: 10px;
+font-size: 14px;
+cursor: pointer;
+}
+
+
+.menu-panel a:hover {
+background: rgba(255,255,255,0.1);
+}
+
+
+.hero {
+max-width: 1400px;
+margin: 0 auto;
+padding: 120px 40px 120px;
+display: grid;
+grid-template-columns: 1fr 1.5fr;
+gap: 80px;
+align-items: center;
+transition: opacity 0.3s ease;
+}
+
+
+.hero-left {
+display: flex;
+flex-direction: column;
+gap: 30px;
+align-items: flex-start;
+}
+
+
+.hero-title {
+font-size: 5rem;
+font-weight: 900;
+letter-spacing: 6px;
+background: linear-gradient(145deg,#fff,#b0b0b0);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+
+
+.hero-menu {
+display: flex;
+flex-direction: column;
+gap: 20px;
+}
+
+
+.hero-menu a {
+text-decoration: none;
+font-size: 1.5rem;
+font-weight: 600;
+color: rgba(255,255,255,0.75);
+transition: all 0.25s ease;
+cursor: pointer;
+}
+
+
+.hero-menu a:hover {
+color: white;
+transform: translateX(6px);
+}
+
+
+.gallery {
+position: relative;
+width: 420px;
+height: 420px;
+overflow: hidden;
+border-radius: 24px;
+}
+
+
+.artist-card {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+border-radius: 20px;
+overflow: hidden;
+background: #1a1a1e;
+opacity: 0;
+transform: translateX(18px) scale(0.98);
+transition: opacity 0.7s ease, transform 0.7s ease;
+z-index: 1;
+}
+
+
+.artist-card img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+
+
+.artist-card.active {
+opacity: 1;
+transform: translateX(0) scale(1);
+z-index: 3;
+box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+}
+
+
+.history-page {
+max-width: 1000px;
+margin: 0 auto;
+padding: 120px 40px;
+min-height: 100vh;
+opacity: 0;
+transform: translateY(30px);
+transition: all 0.5s ease;
+display: none;
+}
+
+
+.history-page.show {
+opacity: 1;
+transform: translateY(0);
+display: block;
+}
+
+
+.history-title {
+font-size: 4.5rem;
+font-weight: 900;
+letter-spacing: 4px;
+background: linear-gradient(145deg,#fff,#b0b0b0);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+text-align: center;
+margin-bottom: 20px;
+}
+
+
+.empty-state {
+text-align: center;
+padding: 60px 20px;
+}
+
+
+.empty-icon {
+font-size: 8rem;
+margin-bottom: 40px;
+opacity: 0.4;
+}
+
+
+.purchases-list {
+display: flex;
+flex-direction: column;
+gap: 15px;
+margin-top: 30px;
+}
+
+
+.purchase-item {
+background: rgba(255,255,255,0.05);
+border-radius: 16px;
+padding: 20px;
+border: 1px solid rgba(255,255,255,0.1);
+}
+
+
+.purchase-item h3 {
+color: #4a8eff;
+}
+
+
+.modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-color: rgba(0, 0, 0, 0.6);
+backdrop-filter: blur(12px);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 10000;
+opacity: 0;
+transition: opacity 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+pointer-events: none;
+}
+
+
+.modal-overlay.show {
+opacity: 1;
+pointer-events: auto;
+}
+
+
+.modal-card {
+max-width: 480px;
+width: 90%;
+background: rgba(18, 18, 22, 0.95);
+backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 32px;
+padding: 40px 32px;
+box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+transform: scale(0.95) translateY(10px);
+transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+opacity: 0;
+}
+
+
+.modal-overlay.show .modal-card {
+transform: scale(1) translateY(0);
+opacity: 1;
+}
+
+
+/* Анимация для смены форм */
+.modal-card.switching-out {
+transform: scale(0.95) translateX(-20px);
+opacity: 0;
+}
+
+
+.modal-card.switching-in {
+transform: scale(1.05) translateX(20px);
+opacity: 0;
+}
+
+
+.modal-card h2 {
+font-size: 1.8rem;
+font-weight: 700;
+margin-bottom: 12px;
+color: white;
+}
+
+
+.modal-card p {
+color: #aaa;
+margin-bottom: 28px;
+font-size: 0.9rem;
+}
+
+
+.form-group {
+margin-bottom: 20px;
+animation: fadeSlideUp 0.4s ease forwards;
+opacity: 0;
+transform: translateY(10px);
+}
+
+
+@keyframes fadeSlideUp {
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+
+.form-group:nth-child(1) { animation-delay: 0.05s; }
+.form-group:nth-child(2) { animation-delay: 0.1s; }
+.form-group:nth-child(3) { animation-delay: 0.15s; }
+.form-group:nth-child(4) { animation-delay: 0.2s; }
+
+
+.form-group label {
+display: block;
+margin-bottom: 8px;
+color: #e0e0e0;
+font-size: 0.85rem;
+font-weight: 500;
+}
+
+
+.form-group input {
+width: 100%;
+padding: 14px 16px;
+background: rgba(255,255,255,0.07);
+border: 1px solid rgba(255,255,255,0.15);
+border-radius: 12px;
+color: white;
+font-size: 1rem;
+outline: none;
+transition: all 0.2s ease;
+}
+
+
+.form-group input:focus {
+border-color: #4a8eff;
+background: rgba(255,255,255,0.1);
+}
+
+
+.form-group input.error {
+border-color: #e74c3c;
+}
+
+
+.error-message {
+color: #e74c3c;
+font-size: 0.75rem;
+margin-top: 6px;
+display: block;
+}
+
+
+.hint-message {
+color: #888;
+font-size: 0.7rem;
+margin-top: 6px;
+display: block;
+}
+
+
+.modal-buttons {
+display: flex;
+gap: 16px;
+margin-top: 28px;
+animation: fadeSlideUp 0.4s ease 0.2s forwards;
+opacity: 0;
+transform: translateY(10px);
+}
+
+
+.modal-btn {
+background: rgba(255,255,255,0.08);
+border: 1px solid rgba(255,255,255,0.2);
+color: white;
+padding: 12px 24px;
+border-radius: 40px;
+font-weight: 600;
+cursor: pointer;
+flex: 1;
+transition: all 0.2s ease;
+font-size: 1rem;
+}
+
+
+.modal-btn.accept {
+background: #4a8eff;
+border-color: #6a9eff;
+color: white;
+}
+
+
+.modal-btn.accept:hover {
+background: #6a9eff;
+transform: translateY(-2px);
+}
+
+
+.modal-btn.accept:disabled {
+background: #4a8eff80;
+cursor: not-allowed;
+transform: none;
+}
+
+
+.modal-btn.secondary {
+background: rgba(255,255,255,0.08);
+}
+
+
+.modal-btn.secondary:hover {
+background: rgba(255,255,255,0.15);
+}
+
+
+.modal-switch {
+margin-top: 24px;
+text-align: center;
+font-size: 0.85rem;
+color: #aaa;
+animation: fadeSlideUp 0.4s ease 0.25s forwards;
+opacity: 0;
+transform: translateY(10px);
+}
+
+
+.modal-switch span {
+color: #4a8eff;
+cursor: pointer;
+font-weight: 600;
+transition: all 0.2s ease;
+}
+
+
+.modal-switch span:hover {
+text-decoration: underline;
+}
+
+
+.requirements {
+background: rgba(74, 142, 255, 0.1);
+border-radius: 12px;
+padding: 12px 16px;
+margin-top: 16px;
+font-size: 0.75rem;
+animation: fadeSlideUp 0.4s ease 0.1s forwards;
+opacity: 0;
+transform: translateY(10px);
+}
+
+
+.requirements p {
+color: #ccc;
+margin-bottom: 8px;
+font-size: 0.7rem;
+}
+
+
+.requirements ul {
+list-style: none;
+padding-left: 0;
+}
+
+
+.requirements li {
+color: #888;
+margin-bottom: 4px;
+padding-left: 18px;
+position: relative;
+font-size: 0.7rem;
+transition: all 0.2s ease;
+}
+
+
+.requirements li:before {
+content: "•";
+position: absolute;
+left: 4px;
+color: #888;
+}
+
+
+.requirements li.valid {
+color: #4a8eff;
+}
+
+
+.requirements li.valid:before {
+color: #4a8eff;
+content: "✓";
+}
+
+
+.requirements li.invalid {
+color: #e74c3c;
+}
+
+
+.requirements li.invalid:before {
+color: #e74c3c;
+content: "✕";
+}
+
+
+.buttons-group {
+margin-top: 28px;
+display: flex;
+gap: 20px;
+justify-content: center;
+}
+
+
+.cta-button, .home-button {
+background: rgba(255,255,255,0.08);
+border: 1px solid rgba(255,255,255,0.2);
+padding: 12px 28px;
+border-radius: 50px;
+color: white;
+font-weight: 600;
+cursor: pointer;
+transition: 0.2s;
+display: inline-block;
+}
+
+
+.cta-button:hover, .home-button:hover {
+background: rgba(255,255,255,0.2);
+transform: translateY(-2px);
+}
+
+
+@media(max-width:900px){
+.header-nav { display: none; }
+.menu-wrapper { display: block; }
+.hero { grid-template-columns: 1fr; gap: 40px; padding: 80px 20px; }
+.gallery { width: 360px; height: 360px; }
+.hero-title, .history-title { font-size: 3rem; }
+.user-info-bar { display: none; }
+.modal-card { padding: 32px 24px; }
+body { padding-top: 80px; }
+}
+
+
+@media(max-width:480px){
+.gallery { width: 300px; height: 300px; }
+.hero-title { font-size: 2.5rem; }
+}
+</style>
+</head>
+<body>
+<header class="header" id="mainHeader">
+<div class="logo" data-page="home">STEREO MUSIC</div>
+<nav class="header-nav">
+<a class="nav-link" id="accountLink">Аккаунт</a>
+<div id="authNavContainer"></div>
+</nav>
+<div class="menu-wrapper" id="menuWrapper">
+<div class="menu-btn" id="menuBtn"><span></span><span></span><span></span></div>
+<div class="menu-panel" id="menuPanel">
+<a id="mobileAccountLink">Аккаунт</a>
+<div id="mobileAuthContainer"></div>
+</div>
+</div>
+</header>
+
+
+<main class="hero" id="homePage">
+<div class="hero-left">
+<h1 class="hero-title">muSic</h1>
+<div class="hero-menu">
+<a href="#" id="beatsLink">BEATS</a>
+<a href="#" id="distributionLink">DISTRIBUTION</a>
+<a href="#" id="editLink">EDIT</a>
+</div>
+</div>
+<div class="gallery">
+<div class="artist-card"><img src="https://picsum.photos/id/104/400/400" alt="artist"></div>
+<div class="artist-card"><img src="https://picsum.photos/id/106/400/400" alt="artist"></div>
+<div class="artist-card"><img src="https://picsum.photos/id/107/400/400" alt="artist"></div>
+<div class="artist-card"><img src="https://picsum.photos/id/116/400/400" alt="artist"></div>
+<div class="artist-card"><img src="https://picsum.photos/id/119/400/400" alt="artist"></div>
+<div class="artist-card"><img src="https://picsum.photos/id/155/400/400" alt="artist"></div>
+</div>
+</main>
+
+
+<div class="history-page" id="historyPage">
+<h1 class="history-title">История покупок</h1>
+<div id="purchasesContent"></div>
+</div>
+
+
+<div id="modalContainer"></div>
+<div class="toast-container" id="toastContainer"></div>
+
+
+<script>
+// ========== СИСТЕМА РЕГИСТРАЦИИ ==========
+const STORAGE_KEY = 'stereo_music_users';
+let currentUser = null;
+let isTransitioning = false;
+
+
+function isValidEmail(email) {
+const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+return emailRegex.test(email);
+}
+
+
+function isValidPassword(password) {
+const hasMinLength = password.length >= 8;
+const hasLetter = /[a-zA-Zа-яА-Я]/.test(password);
+const hasNumber = /\d/.test(password);
+return hasMinLength && hasLetter && hasNumber;
+}
+
+
+function isValidUsername(username) {
+const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
+return usernameRegex.test(username);
+}
+
+
+function loadUsers() {
+const users = localStorage.getItem(STORAGE_KEY);
+return users ? JSON.parse(users) : [];
+}
+
+
+function saveUsers(users) {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+}
+
+
+function registerUser(username, email, password) {
+const users = loadUsers();
+if (users.find(u => u.username === username)) {
+return { success: false, error: 'Это имя пользователя уже занято' };
+}
+if (users.find(u => u.email === email)) {
+return { success: false, error: 'Этот email уже зарегистрирован' };
+}
+const newUser = {
+id: Date.now(),
+username,
+email,
+password: btoa(password),
+createdAt: new Date().toISOString(),
+purchases: []
+};
+users.push(newUser);
+saveUsers(users);
+return { success: true, user: { id: newUser.id, username: newUser.username, email: newUser.email } };
+}
+
+
+function loginUser(login, password) {
+const users = loadUsers();
+const user = users.find(u => (u.username === login || u.email === login) && atob(u.password) === password);
+if (user) {
+return { success: true, user: { id: user.id, username: user.username, email: user.email, purchases: user.purchases || [] } };
+}
+return { success: false, error: 'Неверный логин или пароль' };
+}
+
+
+function saveSession(user) {
+localStorage.setItem('stereo_current_user', JSON.stringify(user));
+currentUser = user;
+updateAuthUI();
+}
+
+
+function loadSession() {
+const saved = localStorage.getItem('stereo_current_user');
+if (saved) {
+currentUser = JSON.parse(saved);
+updateAuthUI();
+return true;
+}
+return false;
+}
+
+
+function logout() {
+localStorage.removeItem('stereo_current_user');
+currentUser = null;
+updateAuthUI();
+showToast('Выход', 'Вы вышли из аккаунта', 'info');
+}
+
+
+function addPurchase(itemName, itemType, price) {
+if (!currentUser) return false;
+const users = loadUsers();
+const userIndex = users.findIndex(u => u.id === currentUser.id);
+if (userIndex === -1) return false;
+const purchase = {
+id: Date.now(),
+name: itemName,
+type: itemType,
+price: price,
+date: new Date().toLocaleString()
+};
+if (!users[userIndex].purchases) users[userIndex].purchases = [];
+users[userIndex].purchases.unshift(purchase);
+saveUsers(users);
+currentUser.purchases = users[userIndex].purchases;
+saveSession(currentUser);
+return true;
+}
+
+
+function getUserPurchases() {
+if (!currentUser) return [];
+const users = loadUsers();
+const user = users.find(u => u.id === currentUser.id);
+return user?.purchases || [];
+}
+
+
+function updateAuthUI() {
+const authNavContainer = document.getElementById('authNavContainer');
+const mobileAuthContainer = document.getElementById('mobileAuthContainer');
+const accountLink = document.getElementById('accountLink');
+const mobileAccountLink = document.getElementById('mobileAccountLink');
+
+
+if (currentUser) {
+if (accountLink) accountLink.style.display = 'none';
+if (mobileAccountLink) mobileAccountLink.style.display = 'none';
+authNavContainer.innerHTML = `
+<div class="user-info-bar">
+<div class="user-avatar">${currentUser.username[0].toUpperCase()}</div>
+<span class="user-name">${currentUser.username}</span>
+<a class="nav-link" id="cabinetLink" style="margin-left:10px;"> Личный кабинет</a>
+</div>
+`;
+mobileAuthContainer.innerHTML = `
+<div style="padding: 10px 14px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 6px;">
+<div style="color: white; font-weight: 500; margin-bottom: 8px;">${currentUser.username}</div>
+<a id="mobileCabinetLink" style="display:block; text-align:center; background: rgba(74,142,255,0.2); padding: 8px; border-radius: 12px; color: #4a8eff; cursor: pointer;">👤 Личный кабинет</a>
+</div>
+`;
+document.getElementById('cabinetLink')?.addEventListener('click', () => {
+window.location.href = 'account.html';
+});
+document.getElementById('mobileCabinetLink')?.addEventListener('click', () => {
+window.location.href = 'account.html';
+});
+} else {
+if (accountLink) accountLink.style.display = 'block';
+if (mobileAccountLink) mobileAccountLink.style.display = 'block';
+authNavContainer.innerHTML = '';
+mobileAuthContainer.innerHTML = '';
+}
+}
+
+
+// ========== АНИМАЦИЯ HEADER ==========
+const header = document.getElementById('mainHeader');
+let ticking = false;
+
+
+function updateHeaderOnScroll() {
+if (window.scrollY <= 10) {
+header.classList.remove('scrolled');
+} else {
+header.classList.add('scrolled');
+}
+ticking = false;
+}
+
+
+window.addEventListener('scroll', function() {
+if (!ticking) {
+window.requestAnimationFrame(updateHeaderOnScroll);
+ticking = true;
+}
+});
+
+
+// ========== МОДАЛЬНОЕ ОКНО С ПЛАВНЫМИ ПЕРЕХОДАМИ ==========
+function closeModal() {
+const overlay = document.querySelector('.modal-overlay');
+if (overlay) {
+overlay.classList.remove('show');
+setTimeout(() => {
+document.getElementById('modalContainer').innerHTML = '';
+document.body.classList.remove('modal-open');
+}, 400);
+}
+}
+
+
+function showToast(title, message, type = 'info', duration = 4000) {
+const container = document.getElementById('toastContainer');
+const toast = document.createElement('div');
+toast.className = `toast ${type}`;
+const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
+toast.innerHTML = `
+<div class="toast-icon">${icons[type] || 'ℹ'}</div>
+<div class="toast-content">
+<div class="toast-title">${title}</div>
+<div class="toast-message">${message}</div>
+</div>
+<button class="toast-close">✕</button>
+`;
+container.appendChild(toast);
+setTimeout(() => toast.classList.add('show'), 10);
+const closeBtn = toast.querySelector('.toast-close');
+closeBtn.addEventListener('click', () => {
+toast.classList.add('hiding');
+setTimeout(() => toast.remove(), 400);
+});
+let timeout = setTimeout(() => {
+toast.classList.add('hiding');
+setTimeout(() => toast.remove(), 400);
+}, duration);
+toast.addEventListener('mouseenter', () => clearTimeout(timeout));
+toast.addEventListener('mouseleave', () => timeout = setTimeout(() => {
+toast.classList.add('hiding');
+setTimeout(() => toast.remove(), 400);
+}, 1500));
+}
+
+
+// Плавная смена между формами
+function switchForm(toRegister) {
+if (isTransitioning) return;
+isTransitioning = true;
+
+
+const modalCard = document.querySelector('#activeModal .modal-card');
+if (!modalCard) {
+isTransitioning = false;
+return;
+}
+
+
+modalCard.classList.add('switching-out');
+
+
+setTimeout(() => {
+if (toRegister) {
+showRegisterFormContent();
+} else {
+showLoginFormContent();
+}
+const newCard = document.querySelector('#activeModal .modal-card');
+if (newCard) {
+newCard.classList.add('switching-in');
+setTimeout(() => {
+newCard.classList.remove('switching-in');
+isTransitioning = false;
+}, 400);
+}
+}, 300);
+}
+
+
+function showLoginFormContent() {
+const modalContainer = document.getElementById('modalContainer');
+modalContainer.innerHTML = `
+<div class="modal-overlay show" id="activeModal">
+<div class="modal-card">
+<h2>Вход</h2>
+<p>Войдите в свой аккаунт Stereo Music</p>
+<div class="form-group">
+<label>Логин или Email</label>
+<input type="text" id="loginInput" placeholder="username@example.com">
+</div>
+<div class="form-group">
+<label>Пароль</label>
+<input type="password" id="passwordInput" placeholder="••••••••">
+</div>
+<div class="modal-buttons">
+<button class="modal-btn accept" id="loginBtn">Войти</button>
+<button class="modal-btn secondary" id="closeModalBtn">Закрыть</button>
+</div>
+<div class="modal-switch">
+Нет аккаунта? <span id="switchToRegisterBtn">Зарегистрироваться</span>
+</div>
+</div>
+</div>
+`;
+document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+document.getElementById('loginBtn').addEventListener('click', () => {
+const login = document.getElementById('loginInput').value.trim();
+const password = document.getElementById('passwordInput').value;
+if (!login || !password) {
+showToast('Ошибка', 'Заполните все поля', 'error');
+return;
+}
+const result = loginUser(login, password);
+if (result.success) {
+saveSession(result.user);
+closeModal();
+showToast('Успешный вход', `Добро пожаловать, ${result.user.username}!`, 'success');
+} else {
+showToast('Ошибка входа', result.error, 'error');
+}
+});
+document.getElementById('switchToRegisterBtn').addEventListener('click', () => switchForm(true));
+document.getElementById('activeModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+}
+
+
+function showRegisterFormContent() {
+const modalContainer = document.getElementById('modalContainer');
+modalContainer.innerHTML = `
+<div class="modal-overlay show" id="activeModal">
+<div class="modal-card">
+<h2>Регистрация</h2>
+<p>Создайте аккаунт Stereo Music</p>
+<div class="form-group">
+<label>Имя пользователя</label>
+<input type="text" id="regUsername" placeholder="username_123">
+<div class="hint-message">От 3 до 20 символов (буквы, цифры, _)</div>
+<div id="usernameError" class="error-message"></div>
+</div>
+<div class="form-group">
+<label>Email</label>
+<input type="email" id="regEmail" placeholder="your@email.com">
+<div id="emailError" class="error-message"></div>
+</div>
+<div class="form-group">
+<label>Пароль</label>
+<input type="password" id="regPassword" placeholder="минимум 8 символов">
+<div id="passwordError" class="error-message"></div>
+</div>
+<div class="requirements">
+<p>Требования к паролю:</p>
+<ul>
+<li id="reqLength">✓ минимум 8 символов</li>
+<li id="reqLetter">✓ буквы (A-z, А-я)</li>
+<li id="reqNumber">✓ цифры (0-9)</li>
+</ul>
+</div>
+<div class="form-group">
+<label>Подтвердите пароль</label>
+<input type="password" id="regPasswordConfirm" placeholder="••••••••">
+<div id="confirmError" class="error-message"></div>
+</div>
+<div class="modal-buttons">
+<button class="modal-btn accept" id="registerBtn" disabled>Зарегистрироваться</button>
+<button class="modal-btn secondary" id="closeModalBtn">Закрыть</button>
+</div>
+<div class="modal-switch">
+Уже есть аккаунт? <span id="switchToLoginBtn">Войти</span>
+</div>
+</div>
+</div>
+`;
+
+
+let validationState = { username: false, email: false, password: false, confirm: false };
+
+
+function validateUsername() {
+const username = document.getElementById('regUsername').value.trim();
+const isValid = isValidUsername(username);
+const errorDiv = document.getElementById('usernameError');
+if (username && !isValid) {
+errorDiv.textContent = 'Имя пользователя должно содержать 3-20 символов (буквы, цифры, _)';
+} else {
+errorDiv.textContent = '';
+}
+validationState.username = !username || isValid;
+updateRegisterButton();
+}
+
+
+function validateEmail() {
+const email = document.getElementById('regEmail').value.trim();
+const isValid = isValidEmail(email);
+const errorDiv = document.getElementById('emailError');
+if (email && !isValid) {
+errorDiv.textContent = 'Введите корректный email (например, name@domain.com)';
+} else {
+errorDiv.textContent = '';
+}
+validationState.email = !email || isValid;
+updateRegisterButton();
+}
+
+
+function validatePassword() {
+const password = document.getElementById('regPassword').value;
+const isValid = isValidPassword(password);
+const errorDiv = document.getElementById('passwordError');
+const reqLength = document.getElementById('reqLength');
+const reqLetter = document.getElementById('reqLetter');
+const reqNumber = document.getElementById('reqNumber');
+
+
+if (password.length >= 8) {
+reqLength.className = 'valid';
+reqLength.innerHTML = '✓ минимум 8 символов';
+} else {
+reqLength.className = 'invalid';
+reqLength.innerHTML = '✕ минимум 8 символов';
+}
+
+
+if (/[a-zA-Zа-яА-Я]/.test(password)) {
+reqLetter.className = 'valid';
+reqLetter.innerHTML = '✓ буквы (A-z, А-я)';
+} else {
+reqLetter.className = 'invalid';
+reqLetter.innerHTML = '✕ буквы (A-z, А-я)';
+}
+
+
+if (/\d/.test(password)) {
+reqNumber.className = 'valid';
+reqNumber.innerHTML = '✓ цифры (0-9)';
+} else {
+reqNumber.className = 'invalid';
+reqNumber.innerHTML = '✕ цифры (0-9)';
+}
+
+
+if (password && !isValid) {
+errorDiv.textContent = 'Пароль должен содержать минимум 8 символов, буквы и цифры';
+} else {
+errorDiv.textContent = '';
+}
+validationState.password = !password || isValid;
+validateConfirm();
+updateRegisterButton();
+}
+
+
+function validateConfirm() {
+const password = document.getElementById('regPassword').value;
+const confirm = document.getElementById('regPasswordConfirm').value;
+const errorDiv = document.getElementById('confirmError');
+if (confirm && password !== confirm) {
+errorDiv.textContent = 'Пароли не совпадают';
+validationState.confirm = false;
+} else {
+errorDiv.textContent = '';
+validationState.confirm = !confirm || password === confirm;
+}
+updateRegisterButton();
+}
+
+
+function updateRegisterButton() {
+const btn = document.getElementById('registerBtn');
+const hasUsername = document.getElementById('regUsername').value.trim();
+const hasEmail = document.getElementById('regEmail').value.trim();
+const hasPassword = document.getElementById('regPassword').value;
+btn.disabled = !(validationState.username && validationState.email && validationState.password && validationState.confirm && hasUsername && hasEmail && hasPassword);
+}
+
+
+document.getElementById('regUsername').addEventListener('input', validateUsername);
+document.getElementById('regEmail').addEventListener('input', validateEmail);
+document.getElementById('regPassword').addEventListener('input', validatePassword);
+document.getElementById('regPasswordConfirm').addEventListener('input', validateConfirm);
+
+
+document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+document.getElementById('registerBtn').addEventListener('click', () => {
+const username = document.getElementById('regUsername').value.trim();
+const email = document.getElementById('regEmail').value.trim();
+const password = document.getElementById('regPassword').value;
+
+
+if (!isValidUsername(username)) {
+showToast('Ошибка', 'Имя пользователя должно содержать 3-20 символов (буквы, цифры, _)', 'error');
+return;
+}
+if (!isValidEmail(email)) {
+showToast('Ошибка', 'Введите корректный email', 'error');
+return;
+}
+if (!isValidPassword(password)) {
+showToast('Ошибка', 'Пароль должен содержать минимум 8 символов, буквы и цифры', 'error');
+return;
+}
+
+
+const result = registerUser(username, email, password);
+if (result.success) {
+showToast('Регистрация успешна', `Аккаунт ${username} создан! Теперь войдите`, 'success');
+switchForm(false);
+} else {
+showToast('Ошибка регистрации', result.error, 'error');
+}
+});
+document.getElementById('switchToLoginBtn').addEventListener('click', () => switchForm(false));
+document.getElementById('activeModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+}
+
+
+function openModal() {
+document.body.classList.add('modal-open');
+document.getElementById('modalContainer').innerHTML = `
+<div class="modal-overlay show" id="activeModal">
+<div class="modal-card">
+<h2>Вход</h2>
+<p>Войдите в свой аккаунт Stereo Music</p>
+<div class="form-group">
+<label>Логин или Email</label>
+<input type="text" id="loginInput" placeholder="username@example.com">
+</div>
+<div class="form-group">
+<label>Пароль</label>
+<input type="password" id="passwordInput" placeholder="••••••••">
+</div>
+<div class="modal-buttons">
+<button class="modal-btn accept" id="loginBtn">Войти</button>
+<button class="modal-btn secondary" id="closeModalBtn">Закрыть</button>
+</div>
+<div class="modal-switch">
+Нет аккаунта? <span id="switchToRegisterBtn">Зарегистрироваться</span>
+</div>
+</div>
+</div>
+`;
+document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+document.getElementById('loginBtn').addEventListener('click', () => {
+const login = document.getElementById('loginInput').value.trim();
+const password = document.getElementById('passwordInput').value;
+if (!login || !password) {
+showToast('Ошибка', 'Заполните все поля', 'error');
+return;
+}
+const result = loginUser(login, password);
+if (result.success) {
+saveSession(result.user);
+closeModal();
+showToast('Успешный вход', `Добро пожаловать, ${result.user.username}!`, 'success');
+} else {
+showToast('Ошибка входа', result.error, 'error');
+}
+});
+document.getElementById('switchToRegisterBtn').addEventListener('click', () => switchForm(true));
+document.getElementById('activeModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+}
+
+
+// ========== ОСТАЛЬНЫЕ ОБРАБОТЧИКИ ==========
+function handleSectionClick(sectionName, price) {
+if (!currentUser) {
+showToast(`Доступ к ${sectionName}`, 'Для доступа необходимо войти в аккаунт', 'warning');
+openModal();
+return;
+}
+showToast(sectionName, `Вы успешно приобрели ${sectionName}!`, 'success');
+addPurchase(sectionName, 'Цифровой товар', price);
+updateHistoryPage();
+}
+
+
+function updateHistoryPage() {
+const container = document.getElementById('purchasesContent');
+if (!currentUser) {
+container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔒</div><h2>Войдите в аккаунт</h2><p>Чтобы видеть историю покупок, войдите в свой профиль</p><button class="cta-button" id="loginToHistory" style="margin-top:20px;">Войти</button></div>`;
+document.getElementById('loginToHistory')?.addEventListener('click', () => openModal());
+return;
+}
+const purchases = getUserPurchases();
+if (purchases.length === 0) {
+container.innerHTML = `<div class="empty-state"><div class="empty-icon">🎧</div><h2>Пока нет покупок</h2><p>Начните покупать музыку, биты или услуги прямо сейчас!</p><div class="buttons-group"><a class="cta-button" id="backToShop">Начать покупки</a></div></div>`;
+document.getElementById('backToShop')?.addEventListener('click', () => showPage('home'));
+} else {
+container.innerHTML = `<h2 style="margin-bottom:25px;">Ваши приобретения</h2><div class="purchases-list">${purchases.map(p => `
+<div class="purchase-item">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<h3 style="color:#4a8eff;">${p.name}</h3>
+<span style="color:#4a8eff;">${p.price} ₽</span>
+</div>
+<p style="margin-top:8px;">${p.type}</p>
+<p style="font-size:12px; color:#888; margin-top:8px;">${p.date}</p>
+</div>
+`).join('')}</div>`;
+}
+}
+
+
+function showPage(page) {
+document.getElementById('homePage').style.display = 'none';
+document.getElementById('historyPage').classList.remove('show');
+if (page === 'home') {
+document.getElementById('homePage').style.display = 'grid';
+window.scrollTo({ top: 0, behavior: 'smooth' });
+} else if (page === 'history') {
+document.getElementById('historyPage').style.display = 'block';
+setTimeout(() => document.getElementById('historyPage').classList.add('show'), 10);
+updateHistoryPage();
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+}
+
+
+document.getElementById('beatsLink')?.addEventListener('click', (e) => { e.preventDefault(); handleSectionClick('BEATS', 299); });
+document.getElementById('distributionLink')?.addEventListener('click', (e) => { e.preventDefault(); handleSectionClick('DISTRIBUTION', 499); });
+document.getElementById('editLink')?.addEventListener('click', (e) => { e.preventDefault(); handleSectionClick('EDIT', 999); });
+document.getElementById('historyLink')?.addEventListener('click', () => { showPage('history'); closeMenu(); });
+document.getElementById('mobileHistoryLink')?.addEventListener('click', () => { showPage('history'); closeMenu(); });
+document.querySelector('.logo')?.addEventListener('click', () => showPage('home'));
+
+
+function closeMenu() { document.getElementById('menuWrapper')?.classList.remove('active'); }
+document.getElementById('menuBtn')?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('menuWrapper').classList.toggle('active'); });
+if (document.getElementById('menuWrapper')) {
+let closeTimeout;
+document.getElementById('menuWrapper').addEventListener('mouseleave', () => { closeTimeout = setTimeout(() => document.getElementById('menuWrapper').classList.remove('active'), 150); });
+document.getElementById('menuWrapper').addEventListener('mouseenter', () => clearTimeout(closeTimeout));
+document.addEventListener('click', (e) => { if (!document.getElementById('menuWrapper').contains(e.target)) document.getElementById('menuWrapper').classList.remove('active'); });
+}
+
+
+let galleryInterval, currentIndex = 0;
+const cards = document.querySelectorAll('.artist-card');
+function startGallery() {
+if (galleryInterval) clearInterval(galleryInterval);
+cards.forEach(c => c.classList.remove('active'));
+cards[currentIndex]?.classList.add('active');
+galleryInterval = setInterval(() => {
+cards[currentIndex]?.classList.remove('active');
+currentIndex = (currentIndex + 1) % cards.length;
+cards[currentIndex]?.classList.add('active');
+}, 5000);
+}
+
+
+loadSession();
+// Добавляем обработчики для кнопок "Аккаунт"
+document.getElementById('accountLink')?.addEventListener('click', () => openModal());
+document.getElementById('mobileAccountLink')?.addEventListener('click', () => openModal());
+showPage('home');
+startGallery();
+// Убрано приветственное уведомление
+</script>
+</body>
+</html>
